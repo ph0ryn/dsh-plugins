@@ -63,7 +63,6 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
     );
   }
   const accounts = new Accounts(ctx.credentials);
-  await refreshModels(ctx, accounts);
   const adapter = new ChatGPTAdapter(ctx, accounts);
   ctx.llm.registerAdapter(["openai"], adapter);
   ctx.inject(["web"], (scope) => {
@@ -89,4 +88,7 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
       run: (session) => accountSettings.authorizeSession(session),
     }),
   );
+
+  await refreshModels(ctx, accounts);
+  await adapter.sync();
 }

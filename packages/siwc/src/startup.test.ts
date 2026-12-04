@@ -246,3 +246,95 @@ for (const scenario of [
     }
   });
 }
+
+test("startup registers adapter before model refresh completes", async (t) => {
+  const home = await mkdtemp(join(tmpdir(), "dsh-siwc-startup-sync-"));
+  let releaseRefresh!: () => void;
+  const refreshGate = new Promise<void>((resolve) => {
+    releaseRefresh = resolve;
+  });
+  let refreshStarted!: () => void;
+  const refreshInFlight = new Promise<void>((resolve) => {
+    refreshStarted = resolve;
+  });
+
+  const fixture = createServer(async (request, response) => {
+    response.setHeader("content-type", "application/json");
+    if (request.url === "/v1/models") {
+      refreshStarted();
+      await refreshGate;
+      response.end(
+        JSON.stringify({
+          models: latest.map((model) => ({
+            slug: model.id,
+            display_name: model.name,
+            visibility: "list",
+          })),
+        }),
+      );
+      return;
+    }
+    response.writeHead(404).end();
+  });
+  fixture.listen(0, "127.0.0.1");
+  await once(fixture, "listening");
+  const address = fixture.address();
+  assert.ok(address && typeof address !== "string");
+  const origin = `http://127.0.0.1:${address.port}`;
+  const realFetch = globalThis.fetch;
+  t.mock.method(
+    globalThis,
+    "fetch",
+    async (input: Parameters<typeof fetch>[0], init?: RequestInit) => {
+      const request = new Request(input, init);
+      const url = new URL(request.url);
+      assert.equal(url.hostname, "api.openai.com");
+      return realFetch(new Request(`${origin}${url.pathname}`, request));
+    },
+  );
+
+  const ctx = new Context();
+  try {
+    await ctx.plugin(Credentials, { dshHome: home, watch: false });
+    const accounts = new Accounts(ctx.credentials);
+    await accounts.change((state) => {
+      state.activeId = "saved";
+      state.accounts.push({
+        id: "saved",
+        clientId: "oaiapp_fixture",
+        models: cached,
+        tokens: {
+          access: "saved-access",
+          refresh: "saved-refresh",
+          expires: Date.now() + 3_600_000,
+          scopes: ["chatgpt.tokens.use.direct"],
+        },
+      });
+    });
+    await ctx.plugin(Authorization);
+    await ctx.plugin(Llm);
+
+    const loading = ctx.plugin(plugin);
+    await refreshInFlight;
+
+    assert.deepEqual(
+      (await ctx.llm.listModels("openai")).map(({ id, name }) => ({ id, name })),
+      cached,
+    );
+
+    releaseRefresh();
+    await loading;
+
+    assert.deepEqual(
+      (await ctx.llm.listModels("openai")).map(({ id, name }) => ({ id, name })),
+      latest,
+    );
+  } finally {
+    releaseRefresh();
+    await ctx.fiber.dispose();
+    await new Promise<void>((resolve, reject) =>
+      fixture.close((error) => (error ? reject(error) : resolve())),
+    );
+    await rm(home, { recursive: true, force: true });
+  }
+});
