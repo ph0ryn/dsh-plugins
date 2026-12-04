@@ -1,12 +1,12 @@
 {
   "name": "dsh-siwc",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "description": "Sign in with ChatGPT for DeepSeek Harness",
   "keywords": [
     "dsh",
     "deepseek-harness"
   ],
-  "homepage": "https://github.com/ph0ryn/dsh-plugins#readme",
+  "homepage": "https://github.com/ph0ryn/dsh-plugins/tree/main/packages/siwc#readme",
   "bugs": {
     "url": "https://github.com/ph0ryn/dsh-plugins/issues"
   },
