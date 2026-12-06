@@ -23,6 +23,11 @@ import type { GenerateOptions, StreamChunk } from "@deepseek-ai/dsh-llm";
 
 interface Profile extends ResolvedPiAiProviderProfile {
   accountId?: string;
+  // Required by @deepseek-ai/dsh-llm-pi-ai >= 0.2.3; kept alongside requestImageMaxBytes for 0.2.1/0.2.2.
+  maxRequestImages: number;
+  imageOffloadCountQuantum: number;
+  requestImageBudgetCount: number;
+  maxImageBytes: number;
 }
 
 type ResponsesModel = Model<"openai-responses">;
@@ -161,8 +166,12 @@ function profiles(ctx: Context, account?: Account): ReadonlyMap<string, Profile>
         piProvider: { ...base, getModels: () => models, getAllModels: () => models },
         streamIdleTimeoutMs: 300_000,
         maxRequestImageBytes: 20 * 1024 * 1024,
+        maxRequestImages: 50,
+        imageOffloadCountQuantum: 10,
+        requestImageBudgetCount: 20,
         requestImagePixelBudget: 2048 * 2048,
         requestImageMaxBytes: 1024 * 1024,
+        maxImageBytes: 1024 * 1024,
         retryPolicy: resolveRetryPolicy(undefined, "siwc"),
         modelErrors: new Map(),
         configuredMaxTokens: new Map(),
