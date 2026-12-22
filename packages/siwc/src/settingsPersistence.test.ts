@@ -70,7 +70,7 @@ test(
       cwd: repo,
       home,
       startedBundles: [],
-      overlays: [],
+      overlayPaths: [],
       telemetryDisabledEnv: undefined,
     };
     const originalFetch = globalThis.fetch;
@@ -115,8 +115,9 @@ test(
       assert.ok(JSON.stringify(before.schema).includes("searchModel"));
       const siwcEntry = entry(ctx, "siwc");
       const siwcFiber = siwcEntry.fiber;
+      const config = siwcFiber!.effectiveConfig as siwc.Config;
       const webFiber = entry(ctx, "web").fiber;
-      assert.equal(siwcFiber!.config.searchModel.get(), "");
+      assert.equal(config.searchModel.get(), "");
       const originalWeb = descriptor(ctx, "web");
       assert.deepEqual(originalWeb.value, {
         searchProvider: "deepseek-official",
@@ -133,7 +134,7 @@ test(
       assert.equal(saved.autoGenerate, false);
       assert.deepEqual(saved.value, { searchModel: "account-search-model" });
       assert.equal(entry(ctx, "siwc").fiber, siwcFiber, "volatile edits must not remount SIWC");
-      assert.equal(siwcFiber!.config.searchModel.get(), "account-search-model");
+      assert.equal(config.searchModel.get(), "account-search-model");
       assert.equal(entry(ctx, "web").fiber, webFiber);
       assert.deepEqual(
         descriptor(ctx, "web").value,
@@ -159,7 +160,7 @@ test(
         beforeConflict,
         "conflicts cannot alter the durable document",
       );
-      assert.equal(siwcFiber!.config.searchModel.get(), "account-search-model");
+      assert.equal(config.searchModel.get(), "account-search-model");
       await assert.rejects(
         ctx.settings.mutate(
           "siwc",
@@ -198,7 +199,10 @@ test(
         siwcFiber,
         "the second boot must use fresh runtime instances",
       );
-      assert.equal(entry(ctx, "siwc").fiber!.config.searchModel.get(), "account-search-model");
+      assert.equal(
+        (entry(ctx, "siwc").fiber!.effectiveConfig as siwc.Config).searchModel.get(),
+        "account-search-model",
+      );
       assert.deepEqual(descriptor(ctx, "siwc").value, { searchModel: "account-search-model" });
       assert.equal(descriptor(ctx, "siwc").autoGenerate, false);
       assert.deepEqual(descriptor(ctx, "web").value, {

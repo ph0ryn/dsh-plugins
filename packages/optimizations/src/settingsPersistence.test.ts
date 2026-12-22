@@ -62,7 +62,7 @@ test(
       cwd: repo,
       home,
       startedBundles: [],
-      overlays: [],
+      overlayPaths: [],
       telemetryDisabledEnv: undefined,
     };
     let ctx: Context | undefined;
@@ -107,7 +107,8 @@ test(
 
       const pluginEntry = entry(ctx, "optimizations");
       const fiber = pluginEntry.fiber;
-      assert.equal(fiber!.config.schemaVersion.get(), 1);
+      const config = fiber!.effectiveConfig as optimizations.Config;
+      assert.equal(config.schemaVersion.get(), 1);
 
       await ctx.settings.mutate(
         "optimizations",
@@ -134,13 +135,13 @@ test(
         continueSession: false,
         modelPickerGrid: false,
       });
-      assert.equal(fiber!.config.compactSidebar.get(), true);
+      assert.equal(config.compactSidebar.get(), true);
       assert.equal(
         entry(ctx, "optimizations").fiber,
         fiber,
         "volatile edits must not remount the plugin",
       );
-      assert.equal(fiber!.config.schemaVersion.get(), 2);
+      assert.equal(config.schemaVersion.get(), 2);
 
       const durable = loadProfileDirectory("fixture", dir, profile.installAnchor);
       assert.deepEqual(durable.patches.find((row) => row.id === "optimizations")?.config, {
@@ -161,7 +162,7 @@ test(
         beforeConflict,
         "conflicts cannot alter the durable document",
       );
-      assert.equal(fiber!.config.schemaVersion.get(), 2);
+      assert.equal(config.schemaVersion.get(), 2);
 
       await ctx.fiber.dispose();
       ctx = await start(profile, rootPath);

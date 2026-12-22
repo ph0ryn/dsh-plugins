@@ -8,19 +8,19 @@ import { join } from "node:path";
 import { test } from "node:test";
 
 import { Context, Logger } from "@deepseek-ai/cordis";
-import Agents, { type Agent } from "@deepseek-ai/dsh-agent";
 import Authorization from "@deepseek-ai/dsh-authorization";
 import Commands from "@deepseek-ai/dsh-commands";
 import Credentials from "@deepseek-ai/dsh-credentials-local";
 import Llm from "@deepseek-ai/dsh-llm";
-import Sessions from "@deepseek-ai/dsh-session";
 import { generateKeyPair, exportJWK, SignJWT } from "jose";
 
 import { Accounts, KEY, hostId } from "./accounts.ts";
 import * as plugin from "./index.ts";
 
+import type { Agent } from "@deepseek-ai/dsh-agent";
+
 const MODEL = "gpt-4.1";
-const FUTURE_MODEL = "gpt-6.2-sol";
+const FUTURE_MODEL = "gpt-999-sol";
 const MINI_MODEL = "gpt-6.2-mini";
 const PARTIAL_MODEL = "gpt-6.2-partial";
 const ULTRA_MODEL = "gpt-6.2-ultra";
@@ -364,8 +364,6 @@ test(
       await ctx.plugin(Credentials, { dshHome: home, watch: false });
       await ctx.plugin(Authorization);
       await ctx.plugin(Llm);
-      await ctx.plugin(Sessions);
-      await ctx.plugin(Agents);
       await ctx.plugin(Commands);
       await ctx.plugin(plugin);
     };
@@ -731,9 +729,7 @@ test(
         );
       });
       await t.test("SIWC no longer registers a chat command", async () => {
-        const session = ctx.sessions.create();
-        const agent = { id: session.id, session, ctx } as Agent;
-        await ctx.agents.register(agent);
+        const agent = { id: "fixture", ctx } as Agent;
         assert.equal(ctx.commands.find(agent, "chatgpt"), undefined);
         assert.equal(
           await ctx.commands.execute(agent, "/chatgpt status", [], new AbortController().signal),

@@ -4,13 +4,14 @@ Use your ChatGPT plan in [DeepSeek Harness](https://github.com/deepseek-ai/deeps
 
 | Supported DSH versions | Verification |
 | ---------------------- | ------------ |
+| 0.3.0-rc.4             | Verified     |
 | 0.2.2-rc.5             | Verified     |
 | 0.2.2-alpha.3          | Verified     |
 | 0.2.2-alpha.2          | Verified     |
 | 0.2.1-rc.2             | Verified     |
 
-Use a browser on the same machine as DSH. The install check requires DSH 0.2.1-rc.2 or later;
-unlisted versions are unverified.
+Use a browser on the same machine as DSH. The package accepts DSH `^0.2.1-rc.2` and
+`0.3.0-rc.4`. Unlisted versions are unverified.
 
 ## Install
 

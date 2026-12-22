@@ -18,7 +18,8 @@ and the feature registry/runtime are in place. Every feature stays OFF until ena
 profile; [docs/spec.md](docs/spec.md) owns the contract and
 [docs/features.md](docs/features.md) documents each feature individually.
 
-Verified against DSH 0.2.1-rc.2, 0.2.2-alpha.3 and 0.2.2-rc.5. Other versions only produce a startup warning.
+Verified against DSH 0.2.1-rc.2, 0.2.2-alpha.3 and 0.2.2-rc.5.
+Installation also works on DSH 0.3.0-rc.4. The UI features are unverified on that version, so the startup warning remains.
 
 ## Install
 

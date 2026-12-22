@@ -21,7 +21,13 @@ export const Config = z.object({
   searchModel: z.string().default("").volatile(),
 });
 
-const EXPECTED_DSH_VERSIONS = ["0.2.1-rc.2", "0.2.2-alpha.2", "0.2.2-alpha.3", "0.2.2-rc.5"];
+const EXPECTED_DSH_VERSIONS = [
+  "0.2.1-rc.2",
+  "0.2.2-alpha.2",
+  "0.2.2-alpha.3",
+  "0.2.2-rc.5",
+  "0.3.0-rc.4",
+];
 
 async function refreshModels(ctx: Context, accounts: Accounts): Promise<void> {
   const state = await accounts.read();

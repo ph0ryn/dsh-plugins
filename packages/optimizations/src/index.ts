@@ -12,7 +12,7 @@ export { Config };
 export const name = "optimizations";
 
 /**
- * Versions this plugin was developed against: the workspace type baseline
+ * Versions this plugin was developed against: the original type baseline
  * (0.2.1-rc.2), the earlier local Web GUI release (0.2.2-alpha.3), and the
  * release whose sidebar DOM the compact feature now handles (0.2.2-rc.5).
  * A mismatch only warns; features are still attempted.

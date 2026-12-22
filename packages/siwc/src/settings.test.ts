@@ -10,7 +10,8 @@ import Authorization from "@deepseek-ai/dsh-authorization";
 import * as Connection from "@deepseek-ai/dsh-client-connection";
 import { RpcId } from "@deepseek-ai/dsh-client-connection";
 import Credentials from "@deepseek-ai/dsh-credentials-local";
-import WebServer from "@deepseek-ai/dsh-host-webserver";
+import * as Token from "@deepseek-ai/dsh-host-authentication-token";
+import WebServer, { type WebEntryUrl } from "@deepseek-ai/dsh-host-webserver";
 
 import { Accounts, KEY } from "./accounts.ts";
 import { SiwcAccountSettings } from "./accountSettings.ts";
@@ -49,6 +50,7 @@ test("SIWC Settings account actions stay authenticated, credential-free and dura
     await ctx.plugin(Authorization);
     await ctx.plugin(WebServer, { host: "127.0.0.1", port: 0 });
     await ctx.plugin(Connection);
+    await ctx.plugin(Token);
     const accounts = new Accounts(ctx.credentials);
     await accounts.change((state) => {
       state.activeId = "account-one";
@@ -104,15 +106,10 @@ test("SIWC Settings account actions stay authenticated, credential-free and dura
         registerSiwcSettings(scope, settings);
       },
     });
-    ctx.webServer.register({
-      kind: "exact",
-      path: "/",
-      handler(req, res) {
-        if (ctx.connection.authorizeIndex(req, res)) res.end("fixture");
-      },
-    });
     const origin = `http://127.0.0.1:${ctx.webServer.port}`;
-    const login = await fetch(ctx.connection.authenticatedUrl(origin), { redirect: "manual" });
+    const entries: WebEntryUrl[] = [];
+    ctx.emit(ctx.webServer, "webserver/entry-url", origin, entries);
+    const login = await fetch(entries[0].url, { redirect: "manual" });
     assert.equal(login.status, 303);
     const cookie = login.headers.get("set-cookie")!.split(";", 1)[0]!;
     const request = (
